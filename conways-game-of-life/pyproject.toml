@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "conways-game-of-life"
+version = "0.1.0"
+description = "Conway's Game of Life in the terminal"
+requires-python = ">=3.8"
+dependencies = []
+
+[project.scripts]
+game-of-life = "game_of_life.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["game_of_life*"]
