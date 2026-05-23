@@ -2,9 +2,18 @@
 
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Dict, Set, Tuple
 
 from game_of_life.board import Board, random_board
+
+
+def _within_bounds(cells: Set[Tuple[int, int]], width: int, height: int) -> Board:
+    """Return only cells that fit on the requested board."""
+    return frozenset(
+        (row, col)
+        for row, col in cells
+        if 0 <= row < height and 0 <= col < width
+    )
 
 
 def glider_pattern(width: int, height: int) -> Board:
@@ -20,7 +29,7 @@ def glider_pattern(width: int, height: int) -> Board:
         (2, 1),
         (2, 2),
     }
-    return frozenset(cells)
+    return _within_bounds(cells, width, height)
 
 
 def blinker_pattern(width: int, height: int) -> Board:
@@ -32,7 +41,7 @@ def blinker_pattern(width: int, height: int) -> Board:
         (r, c),
         (r, c + 1),
     }
-    return frozenset(cells)
+    return _within_bounds(cells, width, height)
 
 
 def beacon_pattern(width: int, height: int) -> Board:
@@ -54,10 +63,10 @@ def beacon_pattern(width: int, height: int) -> Board:
         (r + 2, c + 1),
         (r + 2, c + 2),
     }
-    return frozenset(cells)
+    return _within_bounds(cells, width, height)
 
 
-PATTERNS: dict[str, Callable[[int, int], Board]] = {
+PATTERNS: Dict[str, Callable[[int, int], Board]] = {
     "random": random_board,
     "glider": glider_pattern,
     "blinker": blinker_pattern,

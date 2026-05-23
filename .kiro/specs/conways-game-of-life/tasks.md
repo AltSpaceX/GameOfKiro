@@ -73,7 +73,7 @@ Implement a Python CLI application for Conway's Game of Life using only the stan
     - Tag: `# Feature: conways-game-of-life, Property 10: Invalid pattern name`
     - **Validates: Requirements 3.4**
 
-- [~] 5. Implement terminal renderer (`renderer.py`)
+- [x] 5. Implement terminal renderer (`renderer.py`)
   - [x] 5.1 Implement `setup_terminal`, `restore_terminal`, and `render`
     - Define `LIVE_CHAR = "█"` and `DEAD_CHAR = " "`
     - Implement `setup_terminal()` — hide cursor using `\033[?25l`, prepare for in-place rendering
@@ -82,77 +82,77 @@ Implement a Python CLI application for Conway's Game of Life using only the stan
     - When `color=True`, wrap live cells in green ANSI foreground and dead cells in dim code; when `color=False`, use plain characters
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
-  - [ ] 5.2 Write unit tests for renderer
+  - [x] 5.2 Write unit tests for renderer
     - Verify rendered output contains the generation number
     - Verify live and dead characters appear in output
     - Verify ANSI color codes present when `color=True` and absent when `color=False`
     - _Requirements: 2.1, 2.2, 2.3, 2.5, 2.6, 2.7_
 
-  - [~] 5.3 Write property test for generation number in render (P8)
+  - [x] 5.3 Write property test for generation number in render (P8)
     - **Property 8: Renderer includes generation number** — for any board state and generation number, rendered output string contains the generation number
     - Tag: `# Feature: conways-game-of-life, Property 8: Renderer includes generation number`
     - **Validates: Requirements 2.5**
 
-  - [~] 5.4 Write property test for cell count in render (P9)
+  - [x] 5.4 Write property test for cell count in render (P9)
     - **Property 9: Renderer represents every cell** — for any board, width, and height, rendered output contains exactly `width × height` cell characters (live or dead), one per grid position
     - Tag: `# Feature: conways-game-of-life, Property 9: Renderer represents every cell`
     - **Validates: Requirements 2.1, 2.2, 2.3**
 
-- [~] 6. Checkpoint — ensure all renderer tests pass
+- [x] 6. Checkpoint — ensure all renderer tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [~] 7. Implement CLI entry point (`cli.py`)
-  - [~] 7.1 Implement argument parser and `Config` dataclass
+- [x] 7. Implement CLI entry point (`cli.py`)
+  - [x] 7.1 Implement argument parser and `Config` dataclass
     - Define `Config` dataclass with fields: `width: int`, `height: int`, `delay: float`, `pattern: str`, `color: bool`
     - Implement `build_parser()` — add `--width` (default 40), `--height` (default 20), `--delay` (default 0.1), `--pattern` (default `"random"`), `--color`/`--no-color` flags
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.9_
 
-  - [~] 7.2 Implement `validate_args` and `detect_color`
+  - [x] 7.2 Implement `validate_args` and `detect_color`
     - Implement `validate_args(args)` — call `parser.error(...)` if `width < 1`, `height < 1`, or `delay < 0`
     - Implement `detect_color(args)` — check `--color`/`--no-color` flags, `sys.stdout.isatty()`, `NO_COLOR` env var; on Windows attempt `colorama.init()` with `try/except ImportError`
     - _Requirements: 4.5, 4.6, 4.7, 4.8, 6.2_
 
-  - [~] 7.3 Implement `main` simulation loop
+  - [x] 7.3 Implement `main` simulation loop
     - Implement `main()` — parse args, validate, detect color, call `get_pattern`, call `setup_terminal`, run simulation loop (`render` → `next_generation` → `time.sleep`) inside `try/finally` to guarantee `restore_terminal()` runs
     - Catch `KeyboardInterrupt` to exit cleanly with farewell message and exit code 0
     - Catch `ValueError` from `get_pattern` to print available patterns and exit with code 1
     - Wire `main` as the package entry point in `pyproject.toml`
     - _Requirements: 2.4, 3.4, 4.6, 5.1, 5.2, 5.3_
 
-  - [~] 7.4 Write unit tests for CLI
+  - [x] 7.4 Write unit tests for CLI
     - Verify `--help` exits with code 0
     - Verify invalid `--width` / `--height` (< 1) exits non-zero
     - Verify invalid `--delay` (negative) exits non-zero
     - Verify defaults are applied correctly when no arguments are provided
     - _Requirements: 4.6, 4.7, 4.8, 4.9_
 
-  - [~] 7.5 Write property test for CLI dimension validation (P11)
+  - [x] 7.5 Write property test for CLI dimension validation (P11)
     - **Property 11: CLI rejects non-positive dimensions** — for any `--width` or `--height` value less than 1, CLI exits with non-zero status and prints a descriptive error message
     - Tag: `# Feature: conways-game-of-life, Property 11: CLI rejects non-positive dimensions`
     - **Validates: Requirements 4.7**
 
-  - [~] 7.6 Write property test for CLI delay validation (P12)
+  - [x] 7.6 Write property test for CLI delay validation (P12)
     - **Property 12: CLI rejects negative delay** — for any `--delay` value less than 0, CLI exits with non-zero status and prints a descriptive error message
     - Tag: `# Feature: conways-game-of-life, Property 12: CLI rejects negative delay`
     - **Validates: Requirements 4.8**
 
-- [~] 8. Checkpoint — ensure all CLI tests pass
+- [x] 8. Checkpoint — ensure all CLI tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [~] 9. Integration, smoke tests, and README
-  - [~] 9.1 Write smoke and integration tests
+- [x] 9. Integration, smoke tests, and README
+  - [x] 9.1 Write smoke and integration tests
     - Smoke test: run `python -m game_of_life --help` and verify exit code 0
     - Integration test: run one generation of the glider pattern on a 10×10 board and verify the known next state matches the expected glider position
     - _Requirements: 3.2, 4.9_
 
-  - [~] 9.2 Write `README.md`
+  - [x] 9.2 Write `README.md`
     - Include how to run the program with example CLI invocations
     - List all CLI arguments and their defaults
     - Describe the four Conway's Game of Life survival rules in plain language
     - List all built-in patterns with brief descriptions
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [~] 10. Final checkpoint — ensure all tests pass
+- [x] 10. Final checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

@@ -280,20 +280,14 @@ class TestNextGenerationBoundary(unittest.TestCase):
             self.assertLess(col, 5)
 
     def test_out_of_bounds_live_cells_ignored(self):
-        """If the board somehow contains out-of-bounds cells, they are not propagated.
+        """If the board somehow contains out-of-bounds cells, they are ignored.
 
-        next_generation only evaluates candidates within bounds, so out-of-bounds
-        cells in the input cannot cause births outside the grid.
+        Requirement 1.6 says outside cells are permanently dead. This means
+        they cannot survive and cannot cause births inside the fixed boundary.
         """
-        # Normally the board should never contain OOB cells, but we verify
-        # the boundary constraint holds regardless.
-        board: Board = frozenset([(0, 0), (0, 1), (0, 2)])
-        result = next_generation(board, width=5, height=5)
-        for row, col in result:
-            self.assertGreaterEqual(row, 0)
-            self.assertGreaterEqual(col, 0)
-            self.assertLess(row, 5)
-            self.assertLess(col, 5)
+        board: Board = frozenset([(-1, 0), (0, -1), (-1, -1)])
+        result = next_generation(board, width=1, height=1)
+        self.assertEqual(result, frozenset())
 
     def test_1x1_board_single_live_cell_dies(self):
         """On a 1×1 board, the single cell always dies (0 neighbours)."""

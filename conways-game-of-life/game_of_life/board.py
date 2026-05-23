@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from typing import FrozenSet, Set, Tuple
+
 # A Board is a frozenset of (row, col) tuples representing live cells.
 # Dead cells are implicitly absent — only live cells are stored.
-Board = frozenset[tuple[int, int]]
+Board = FrozenSet[Tuple[int, int]]
 
 
 def count_neighbours(board: Board, row: int, col: int) -> int:
@@ -36,20 +38,27 @@ def next_generation(board: Board, width: int, height: int) -> Board:
     Cells outside [0, height) × [0, width) are treated as permanently dead
     (fixed boundary). They are never added to the returned board.
     """
+    # Ignore any input cells outside the fixed board boundary.
+    bounded_board = frozenset(
+        (row, col)
+        for row, col in board
+        if 0 <= row < height and 0 <= col < width
+    )
+
     # Collect all candidate cells: every live cell and all their neighbours.
     # Only candidates within bounds need to be evaluated.
-    candidates: set[tuple[int, int]] = set()
-    for row, col in board:
+    candidates: Set[Tuple[int, int]] = set()
+    for row, col in bounded_board:
         for dr in (-1, 0, 1):
             for dc in (-1, 0, 1):
                 nr, nc = row + dr, col + dc
                 if 0 <= nr < height and 0 <= nc < width:
                     candidates.add((nr, nc))
 
-    next_board: set[tuple[int, int]] = set()
+    next_board: Set[Tuple[int, int]] = set()
     for row, col in candidates:
-        n = count_neighbours(board, row, col)
-        if (row, col) in board:
+        n = count_neighbours(bounded_board, row, col)
+        if (row, col) in bounded_board:
             # Live cell: survives with 2 or 3 neighbours
             if n == 2 or n == 3:
                 next_board.add((row, col))

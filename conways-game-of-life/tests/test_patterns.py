@@ -43,6 +43,10 @@ class TestGliderPattern(unittest.TestCase):
         board_large = glider_pattern(100, 100)
         self.assertEqual(board_small, board_large)
 
+    def test_glider_is_clipped_to_tiny_board(self):
+        """Pattern cells outside a tiny board are not returned."""
+        self.assertEqual(glider_pattern(1, 1), frozenset())
+
 
 class TestBlinkerPattern(unittest.TestCase):
     """Requirement 3.3 — Blinker is an additional built-in pattern."""
@@ -84,6 +88,12 @@ class TestBlinkerPattern(unittest.TestCase):
     def test_blinker_returns_frozenset(self):
         self.assertIsInstance(self.board, frozenset)
 
+    def test_blinker_is_clipped_to_tiny_board(self):
+        board = blinker_pattern(1, 1)
+        for row, col in board:
+            self.assertEqual(row, 0)
+            self.assertEqual(col, 0)
+
 
 class TestBeaconPattern(unittest.TestCase):
     """Requirement 3.3 — Beacon is an additional built-in pattern."""
@@ -116,6 +126,12 @@ class TestBeaconPattern(unittest.TestCase):
         """Beacon consists of two 2×2 blocks; cells should span at least 4 rows."""
         rows = {row for row, col in self.board}
         self.assertGreaterEqual(len(rows), 3)
+
+    def test_beacon_is_clipped_to_tiny_board(self):
+        board = beacon_pattern(1, 1)
+        for row, col in board:
+            self.assertEqual(row, 0)
+            self.assertEqual(col, 0)
 
 
 class TestGetPattern(unittest.TestCase):

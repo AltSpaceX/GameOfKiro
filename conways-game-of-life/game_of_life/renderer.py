@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from typing import List
 
 from game_of_life.board import Board
 
@@ -43,7 +44,7 @@ def render(
     row, then prints the generation counter. Output is built as a single
     string and written to sys.stdout in one call for efficiency.
     """
-    parts: list[str] = [_HOME]
+    parts: List[str] = [_HOME]
 
     for row in range(height):
         for col in range(width):

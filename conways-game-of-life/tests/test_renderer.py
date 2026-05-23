@@ -6,6 +6,9 @@ import io
 import sys
 import unittest
 
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
 from game_of_life.renderer import DEAD_CHAR, LIVE_CHAR, render
 
 # ANSI codes used by the renderer
@@ -25,6 +28,11 @@ def _capture_render(board, width, height, generation, color):
     finally:
         sys.stdout = original
     return buf.getvalue()
+
+
+def _cell_rows(output, height):
+    """Return only the rendered board rows, without cursor movement codes."""
+    return output.replace(_HOME, "").splitlines()[:height]
 
 
 class TestRenderGenerationNumber(unittest.TestCase):
@@ -104,9 +112,10 @@ class TestRenderCellCharacters(unittest.TestCase):
         width, height = 4, 3
         board = frozenset([(0, 0), (1, 2)])
         output = _capture_render(board, width=width, height=height, generation=5, color=False)
-        # Count live and dead characters in the output
-        live_count = output.count(LIVE_CHAR)
-        dead_count = output.count(DEAD_CHAR)
+        # Count live and dead characters in only the board area.
+        cell_content = "".join(_cell_rows(output, height))
+        live_count = cell_content.count(LIVE_CHAR)
+        dead_count = cell_content.count(DEAD_CHAR)
         self.assertEqual(live_count + dead_count, width * height)
 
     def test_live_cell_position_correct(self):
@@ -115,11 +124,7 @@ class TestRenderCellCharacters(unittest.TestCase):
         board = frozenset([(0, 0)])
         output = _capture_render(board, width=3, height=1, generation=0, color=False)
         # Find the first row of cell output (skip the _HOME sequence)
-        lines = output.split("\n")
-        cell_row = next(
-            line for line in lines
-            if LIVE_CHAR in line or DEAD_CHAR in line
-        )
+        cell_row = _cell_rows(output, height=1)[0]
         self.assertEqual(cell_row[0], LIVE_CHAR)
         self.assertEqual(cell_row[1], DEAD_CHAR)
         self.assertEqual(cell_row[2], DEAD_CHAR)
@@ -189,6 +194,58 @@ class TestRenderColorMode(unittest.TestCase):
         # Strip that and verify no other escape sequences remain
         output_without_home = output.replace(_HOME, "")
         self.assertNotIn("\033[", output_without_home)
+
+
+# Feature: conways-game-of-life, Property 8: Renderer includes generation number
+class TestRenderGenerationProperty(unittest.TestCase):
+    """Property 8: render output contains the generation number."""
+
+    @given(generation=st.integers(min_value=0, max_value=1_000_000))
+    @settings(max_examples=50)
+    def test_generation_number_is_rendered(self, generation):
+        output = _capture_render(
+            frozenset(),
+            width=3,
+            height=2,
+            generation=generation,
+            color=False,
+        )
+        self.assertIn(str(generation), output)
+
+
+# Feature: conways-game-of-life, Property 9: Renderer represents every cell
+class TestRenderCellCountProperty(unittest.TestCase):
+    """Property 9: render output contains one cell character per grid position."""
+
+    @given(
+        width=st.integers(min_value=1, max_value=20),
+        height=st.integers(min_value=1, max_value=20),
+        cells=st.frozensets(
+            st.tuples(
+                st.integers(min_value=0, max_value=19),
+                st.integers(min_value=0, max_value=19),
+            )
+        ),
+    )
+    @settings(max_examples=50)
+    def test_rendered_cell_count_matches_board_size(self, width, height, cells):
+        board = frozenset(
+            (row, col)
+            for row, col in cells
+            if row < height and col < width
+        )
+        output = _capture_render(
+            board,
+            width=width,
+            height=height,
+            generation=0,
+            color=False,
+        )
+        cell_content = "".join(_cell_rows(output, height))
+        self.assertEqual(
+            cell_content.count(LIVE_CHAR) + cell_content.count(DEAD_CHAR),
+            width * height,
+        )
 
 
 if __name__ == "__main__":

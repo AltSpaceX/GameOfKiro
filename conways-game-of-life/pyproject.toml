@@ -15,3 +15,6 @@ game-of-life = "game_of_life.cli:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["game_of_life*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
